@@ -1,0 +1,11 @@
+# Quy ước màn "Lịch theo phòng"
+- Thêm tab "Lịch theo phòng" vào `TITLES` và `.app-nav` (`src/main.jsx`), giữ nguyên điều hướng và hành vi của 3 tab cũ (`Phòng họp`, `Đặt phòng`, `Lịch của tôi`).
+- Nạp bộ chọn phòng `<select>` từ `GET /api/rooms` và mặc định chọn phòng đầu tiên khi tải xong; nếu chưa có phòng nào thì hiện `.empty-state`.
+- Tải lịch từ `GET /api/bookings` (không gắn `?owner=`), chỉ giữ lịch chưa hủy (`cancelled_at IS NULL`), lọc theo phòng đang chọn (`Number(b.roomId) === Number(roomId)`), sắp xếp tăng dần theo `date` rồi `startTime`.
+- Nếu bổ sung lọc `?roomId=` ở `GET /api/bookings`, phải giữ nguyên cấu trúc JSON và hành vi khi không truyền `roomId` hoặc khi truyền `?owner=`.
+- Nếu phòng đang chọn không có lịch nào, hiển thị `.empty-state` với thông báo tiếng Việt rõ ràng (vd. "Phòng này chưa có lịch đặt nào."), không đặt nút thao tác bên trong.
+- Hiển thị `.status-text` khi đang tải và `.error-text` khi lỗi API; tái sử dụng `.booking-list`, `.booking-card`, `.booking-title`, `.booking-room`, `.booking-time` từ `src/styles.css`.
+- Mỗi thẻ lịch hiển thị `title`, người đặt (`owner`) và thời gian; không cài thư viện UI hay CSS framework ngoài.
+- Định dạng ngày giờ bắt buộc đồng nhất với `MyBookings.jsx`: `Thứ ..., DD/MM · HH:mm–HH:mm` (tách `YYYY-MM-DD` thành `new Date(year, month - 1, day)`, dấu ` · ` và dấu `–`).
+- Màn "Lịch theo phòng" chỉ phục vụ xem (read-only): tuyệt đối không có nút hoặc form `Đổi giờ`, `Hủy lịch`, `Đặt phòng` và không gọi bất kỳ request `POST`/`PATCH` nào.
+- Không sửa dữ liệu seed ở `server/db.js`, không đổi contract `POST /api/bookings` và `PATCH .../cancel|reschedule`; giữ nguyên việc `Phòng họp` chọn sẵn phòng sang `BookingForm` và `Lịch của tôi` lọc `owner=Nam`.
